@@ -6,7 +6,7 @@ A small tool that finds the time between two dates. Enter a start date and an en
 - the span in **total months and days**
 - the **total number of days**
 
-**Live demo:** https://YOUR-USERNAME.github.io/day-calculator/
+**Live demo:** https://Luban-10.github.io/Day-Calculator/
 
 ## Example
 
@@ -52,19 +52,3 @@ Enter the year, month name (for example `november`) and day for the start date, 
 ## Run the web version
 
 Open `index.html` in any browser. No install is needed.
-
-## What I learned
-
-This was my first real project, after practising a lot of competitive programming. It taught me how to:
-
-- split logic into small methods
-- validate input from a real user
-- find and fix edge-case bugs (month borrowing, leap years)
-- port a program from Java to JavaScript
-- publish a project with GitHub and GitHub Pages
-
-## Ideas for next steps
-
-- Age calculator that uses today's date automatically
-- Day of the week for any date
-- Days until the next birthday
