@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Day Calculator</title>
+<meta name="claude:search" content="A date difference calculator. Pick a start date and an end date and it shows the timespan as years, months and days, total months, and total days. Simple card layout, works on phones. Similar to an age calculator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--text:#1d1d1b;--muted:#6b6a66;--accent:#2f6fed;--line:#dcdad3;--err:#c0392b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#212120;--text:#eeede8;--muted:#9a9993;--accent:#6b9bff;--line:#3a3a37;--err:#ff7b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161615;--card:#212120;--text:#eeede8;--muted:#9a9993;--accent:#6b9bff;--line:#3a3a37;--err:#ff7b6b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center;padding:24px 16px}
+main{width:100%;max-width:460px}
+h1{font-size:1.5rem;margin:0 0 4px}
+p.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+h2{font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 10px}
+.row{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
+label{font-size:.8rem;color:var(--muted);display:block;margin-bottom:4px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:1rem}
+button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-size:1rem;font-weight:600;cursor:pointer}
+#out div{padding:8px 0;border-bottom:1px solid var(--line)}
+#out div:last-child{border:0}
+#out b{font-size:1.1rem}
+#err{color:var(--err);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Day Calculator</h1>
+<p class="sub">Find the time between two dates.</p>
+
+<div class="card">
+<h2>From</h2>
+<div class="row">
+<div><label for="d1">Day</label><input id="d1" type="number" min="1" max="31" placeholder="15"></div>
+<div><label for="m1">Month</label><select id="m1"></select></div>
+<div><label for="y1">Year</label><input id="y1" type="number" placeholder="2020"></div>
+</div>
+</div>
+
+<div class="card">
+<h2>To</h2>
+<div class="row">
+<div><label for="d2">Day</label><input id="d2" type="number" min="1" max="31" placeholder="10"></div>
+<div><label for="m2">Month</label><select id="m2"></select></div>
+<div><label for="y2">Year</label><input id="y2" type="number" placeholder="2026"></div>
+</div>
+</div>
+
+<button id="go">Calculate</button>
+
+<div class="card" id="result" style="margin-top:16px;display:none">
+<div id="err"></div>
+<div id="out"></div>
+</div>
+</main>
+
+<script>
+var names=["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+function leapYearChecker(y){return (y%400===0)||((y%4===0)&&(y%100!==0));}
+function daysInFebruary(y){if(leapYearChecker(y)){return 29;}return 28;}
+function daysInMonth(y,m){
+  var days=[31,daysInFebruary(y),31,30,31,30,31,31,30,31,30,31];
+  return days[m-1];
+}
+function daysInYear(y){if(leapYearChecker(y)){return 366;}return 365;}
+function dayOfYear(y,m,d){
+  var total=0;
+  for(var i=1;i<m;i++){total+=daysInMonth(y,i);}
+  return total+d;
+}
+function checkValidDate(y,m,d){return d>=1&&d<=daysInMonth(y,m);}
+
+var m1=document.getElementById("m1"),m2=document.getElementById("m2");
+for(var i=0;i<12;i++){
+  m1.add(new Option(names[i],i+1));
+  m2.add(new Option(names[i],i+1));
+}
+
+function show(errText,lines){
+  document.getElementById("result").style.display="block";
+  document.getElementById("err").textContent=errText;
+  document.getElementById("out").innerHTML=lines;
+}
+
+document.getElementById("go").addEventListener("click",function(){
+  var year1=parseInt(document.getElementById("y1").value,10);
+  var month1=parseInt(m1.value,10);
+  var date1=parseInt(document.getElementById("d1").value,10);
+  var year2=parseInt(document.getElementById("y2").value,10);
+  var month2=parseInt(m2.value,10);
+  var date2=parseInt(document.getElementById("d2").value,10);
+
+  if(isNaN(year1)||isNaN(date1)||isNaN(year2)||isNaN(date2)){show("Please fill in every field.","");return;}
+  if(year1<1000||year1>9999||year2<1000||year2>9999){show("Invalid year input! Use a 4-digit year.","");return;}
+  if(!checkValidDate(year1,month1,date1)||!checkValidDate(year2,month2,date2)){show("Invalid date input! Please try again.","");return;}
+  if(year1*10000+month1*100+date1>year2*10000+month2*100+date2){show("This is not a time machine! The end date must not be before the start date.","");return;}
+
+  // total days
+  var totalDays=0;
+  if(year1===year2){
+    totalDays=dayOfYear(year2,month2,date2)-dayOfYear(year1,month1,date1);
+  }else{
+    totalDays=daysInYear(year1)-dayOfYear(year1,month1,date1);
+    for(var j=year1+1;j<year2;j++){totalDays+=daysInYear(j);}
+    totalDays+=dayOfYear(year2,month2,date2);
+  }
+
+  // years, months, days (borrowing)
+  var totalMonths=(year2-year1)*12+(month2-month1);
+  var days;
+  if(date2<date1){
+    totalMonths--;
+    var pm=month2-1,py=year2;
+    if(pm<1){pm=12;py--;}
+    days=date2+daysInMonth(py,pm)-date1;
+  }else{
+    days=date2-date1;
+  }
+  var years=Math.floor(totalMonths/12);
+  var months=totalMonths%12;
+
+  show("",
+    "<div><b>"+years+"</b> year/s <b>"+months+"</b> month/s <b>"+days+"</b> day/s</div>"+
+    "<div><b>"+totalMonths+"</b> months <b>"+days+"</b> days</div>"+
+    "<div>Total days: <b>"+totalDays+"</b></div>");
+});
+</script>
+</body>
+</html>
